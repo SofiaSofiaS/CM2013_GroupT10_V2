@@ -404,7 +404,6 @@ def _try_new_rpeaks(ecg,fs):
         if len(qrs_peak) < 3:
             r_returns_uwu.append(rpeaks_first[i])       # if less than 3 detected frames on peak -> take first frame as peak
         else : 
-            #print("XXXXXXXXX")
             qrs_peak = abs(qrs_peak - np.mean(qrs_peak))
             qrs_max_index = np.argmax(qrs_peak)
             qrs_max_index_tot = qrs_max_index + rpeaks_first[i]
@@ -607,6 +606,32 @@ def _rr_difference_entropy(rr):
     H = -np.sum(p_nonzero * np.log(p_nonzero))
     H_normalized = H / np.log(len(counts))
     return H_normalized
+
+
+def _lempel_ziv_1976_complexity(ecg):
+    print("actually runs")
+    i = 0
+    Comp = 1
+    u = 1
+    v = 1
+    vmax = v
+    while (u+v) < len(ecg):
+        if ecg[i+v] == ecg[u+v]:
+            v = v + 1
+        else:
+            vmax = max(v,vmax)
+            i = i+1
+            if i==u:
+                Comp = Comp+1
+                u = u+vmax
+                v=1
+                i=0
+                vmax=v
+            else:
+                v=1
+    if v != 1:
+        Comp = Comp + 1
+    return Comp
 
 def _qrs_morphology_correlations(ecg, peaks, fs, min_beats=5):
     ecg = np.asarray(ecg, dtype=float)
@@ -937,7 +962,6 @@ class ECGCinC2017Track(TrackAdapter):
 
         ecg = rec.epochs["ecg"][0]
         fs = rec.fs
-        print("EXTRACTING FEATURES XXXXXX")
 
         if rpeak_method in ("adaptive", "R1"):
             pk = _rpeaks_adaptive(ecg, fs)
@@ -963,6 +987,7 @@ class ECGCinC2017Track(TrackAdapter):
             drren = _rr_difference_entropy(rr)
             qrsstd =  float(np.std(qrs_morph))
             qrsmed = float(np.median(qrs_morph))
+            #lem_ziv = _lempel_ziv_1976_complexity(ecg)
 
         else:
             hr = sdnn = rmssd = pnn50 = cv = irr = 0.0
@@ -971,6 +996,7 @@ class ECGCinC2017Track(TrackAdapter):
             drren = 0.0
             qrsstd = 0.0
             qrsmed = 0.0
+            #lem_ziv = 0.0
 
         qrs_bp = _bp(ecg, fs, (5, 15))
         hf = _bp(ecg, fs, (40, min(fs / 2 - 1, 90)))
@@ -983,6 +1009,7 @@ class ECGCinC2017Track(TrackAdapter):
                  drren,
                  #qrsstd,
                  qrsmed,
+                 #lem_ziv,
                  ]
         if include_xcorr_peak:
             feats.append(xcorr_peak_p25)

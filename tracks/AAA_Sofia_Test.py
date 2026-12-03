@@ -3,6 +3,82 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics import (classification_report, confusion_matrix, f1_score)
 
+# ----------------------------------------------
+# These are a bunch of print function, so print can easily be removed when just testing stuff
+# ----------------------------------------------
+
+def printDataInfo(track, records):
+    print(f"Number of recordings: {len(records)}")
+
+    print("\nClass distribution")
+    labels = np.array([rec.labels[0] for rec in records])
+    for cls in track.meta.classes:
+        print(f"{cls}: {np.sum(labels==cls)}")
+
+
+def printFeatureInfo(X, y, groups):
+    print(f"Feature matrix: {X.shape}")
+    print(f"Labels: {y.shape}")
+    print(f"Unique recordings: {len(set(groups))}")
+
+
+def printEvaluationScores(track, report):
+    y_true = report["y_true"]
+    y_pred = report["y_pred"]
+
+    classes = track.meta.classes
+
+    macro_f1 = f1_score(y_true, y_pred, labels=classes, average="macro", zero_division=0)
+
+    print(f"\nMacro-F1: {macro_f1:.4f}")
+    print(f"Cohen's kappa: {report['cohens_kappa']:.4f}")
+
+    fold_scores = []
+
+    for fold in report["per_fold"]:
+        print(
+            f"Fold {fold['fold']}: "
+            f"Macro-F1 = {fold['macro_f1']:.4f}"
+        )
+
+        fold_scores.append(fold["macro_f1"])
+
+    fold_scores = np.array(fold_scores)
+
+    print("\nMacro-F1 across folds:")
+
+    print(f"Mean: {np.mean(fold_scores):.4f}")
+    print(f"SD: {np.std(fold_scores):.4f}")
+    print(f"Min: {np.min(fold_scores):.4f}")
+    print(f"Max: {np.max(fold_scores):.4f}")
+
+
+def printConfusionMatrix(track, report):
+    y_true = report["y_true"]
+    y_pred = report["y_pred"]
+
+    classes = track.meta.classes
+
+    cm = confusion_matrix(y_true, y_pred, labels=classes)
+
+    print("\nConfusion matrix:")
+    print("Class order:", classes)
+    print(cm)
+
+
+def printPerClassPerformance(track, report):
+    y_true = report["y_true"]
+    y_pred = report["y_pred"]
+
+    classes = track.meta.classes
+
+    print("\nPer-class performance:")
+
+    print(classification_report(y_true, y_pred, labels=classes, target_names=["Normal", "AF", "Other", "Noisy"], zero_division=0))
+
+    print("\nExperiment B0 completed!")
+
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "tracks"))
 
@@ -24,6 +100,55 @@ if USE_REAL:
 else:
     records = track.smoke()
     print(f"Generated {len(records)} synthetic ECG recordings")
+
+cfg2 = {
+            "seed": SEED,
+
+            "preprocess": [
+                {
+                    "preprocess": "bandpass",
+                    "notch": 50
+                },
+                {
+                    "preprocess": "wavelet",
+                    "wavelet": "db4"
+                }
+            ],
+
+            "select": "none",
+            "imbalance": "balanced",
+            "cv_max_splits": 5,
+        }
+
+cfg = {
+            "seed": SEED,
+
+            "preprocess": "denoise",
+            "baseline":"wavelet",
+            "broadband":"wavelet",
+            "powerline":"notch",
+            "wavelet":"sym5",
+            "level":4, #capped at 5 - otherwise boundry effect
+    
+            "select": "none",
+            "imbalance": "balanced",
+            "cv_max_splits": 5,
+        }
+
+
+print("\nExtracting features...")
+
+X, y, groups = track.build_dataset(records, cfg = cfg)
+printFeatureInfo(X, y, groups)
+
+print("\nRunning 5-fold GroupKFold...")
+
+report = track.evaluate(X, y, groups, cfg = cfg)
+
+printEvaluationScores(track, report)
+printConfusionMatrix(track, report)
+printPerClassPerformance(track, report)
+
 
 
 #print(records)
@@ -65,13 +190,13 @@ def pNN50(r_times, fs):
 
 #uv = records[55].epochs["ecg"][0]
 #print(uv)
-
+"""
 violS = {"N":[],"A":[],"O":[],"~":[]}
 violN = []
 violA = []
 violO = []
 violNo = []
-
+"""
 """
 for i in range(len(records)):
     #
@@ -113,8 +238,8 @@ for i in range(len(records)):
 # -------------
 # DO POWER SPECTRUM HERE
 # -------------
-import scipy
-import matplotlib
+#import scipy
+#import matplotlib
 
 
 # PLOT OF ECG W VERTICAL LINES FOR DETECTED HEART BEATS
@@ -162,7 +287,7 @@ axC.vlines(RRIs,0,1.,colors="red")
 axC.set_title("track 1166")
 """
 
-
+"""
 fig , ax = matplotlib.pyplot.subplots(3)
 #is_ii = [1944, 1655, 1166]
 is_ii = [1,2,3]
@@ -201,6 +326,7 @@ j3 = j.tolist()
 j4 = j3[4:8]
 print(j4) #works
 j5 = np.array(j4)
+"""
 
 """
 PSD_Na = [0]*129

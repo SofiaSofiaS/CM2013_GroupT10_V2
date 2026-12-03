@@ -614,7 +614,6 @@ def _along_last(fn, arr):
 def _remove_baseline(x, fs, how, hp_fc=0.5, order=4, poly_order=3, wavelet="db4",
                      causal=False):
     """Baseline-wander remedies. See `denoise.__doc__` for the trade-offs."""
-    print("IN REMOVE BASELINE XXXX")
     how = (how or "none").lower()
     if how in ("none", "off"):
         return x
@@ -786,6 +785,7 @@ def denoise(rec: "Recording", impulsive=None, baseline=None, powerline=None,
     |---|---|---|---|
     | `"median"` | running median over `win` samples (`scipy.ndimage.median_filter`) | §8.7: impulsive outliers are "**not** removable by a linear (averaging) filter" — a mean filter "simply smears the outlier into a blur — **it lets the outlier vote**". "a lone extreme value cannot move a median, so the spike is rejected outright while edges are preserved" | non-linear, so its effect has no clean frequency-domain description, and a window longer than a feature flattens that feature outright. Choose `win` shorter than the narrowest thing you care about (on ECG: shorter than the QRS) |
 
+    \\
     §8.2 adds the prior question: is this segment *noisy* or *broken*? "bad
     segments should be detected and excluded or flagged, **not silently
     filtered**" — filtering "quietly manufactures a plausible-looking trace out of
