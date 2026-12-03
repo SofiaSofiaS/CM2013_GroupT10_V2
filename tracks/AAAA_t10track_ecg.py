@@ -452,9 +452,8 @@ def _divisible_len(ecg,fs):
     IO_index = np.array([])
     for i in range(len(list_o_ecg)):
         # 
-        r_peaks_o = _try_new_rpeaks(list_o_ecg[i],fs)
-        # print(r_peaks_o)
-        # have r-peaks w. wrong numbers
+        #r_peaks_o = _try_new_rpeaks(list_o_ecg[i],fs)
+        r_peaks_o = _rpeaks_adaptive(list_o_ecg[i],fs)
 
         IO_segment = np.zeros(len(list_o_ecg[i]))
         for j in r_peaks_o:
