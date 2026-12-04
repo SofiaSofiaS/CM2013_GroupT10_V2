@@ -633,6 +633,31 @@ def _lempel_ziv_1976_complexity(ecg):
         Comp = Comp + 1
     return Comp
 
+def _distribution_x(RRI):
+    # 
+    from itertools import combinations
+
+    deltRRI = np.diff(RRI)
+    the_points = list(zip(RRI[:-1],deltRRI))
+
+    def distance(point1,point2):
+        (p1x,p1y) , (p2x,p2y) = point1,point2
+        distance = np.sqrt( np.power(p1x-p2x,2) + np.power(p1y-p2y,2))
+        return distance
+
+    dist_list = []
+    for point1,point2 in combinations(the_points,2):
+        dist_list.append(distance(point1,point2))
+
+    median_dist = np.median(dist_list)
+    mean_dist = np.mean(dist_list)
+    sd_dist = np.std(dist_list)
+    q25_dist = np.quantile(dist_list,0.25)
+    q75_dist = np.quantile(dist_list,0.75)
+    return (mean_dist, median_dist, sd_dist)
+
+
+
 def _qrs_morphology_correlations(ecg, peaks, fs, min_beats=5):
     ecg = np.asarray(ecg, dtype=float)
     peaks = np.asarray(peaks, dtype=int)
@@ -988,6 +1013,7 @@ class ECGCinC2017Track(TrackAdapter):
             qrsstd =  float(np.std(qrs_morph))
             qrsmed = float(np.median(qrs_morph))
             #lem_ziv = _lempel_ziv_1976_complexity(ecg)
+            mean_dist, median_dist, sd_dist = _distribution_x(rr)
 
         else:
             hr = sdnn = rmssd = pnn50 = cv = irr = 0.0
@@ -997,6 +1023,11 @@ class ECGCinC2017Track(TrackAdapter):
             qrsstd = 0.0
             qrsmed = 0.0
             #lem_ziv = 0.0
+            mean_dist = 0.0
+            median_dist = 0.0
+            sd_dist = 0.0
+            #q25_dist = 0.0
+            #q75_dist = 0.0
 
         qrs_bp = _bp(ecg, fs, (5, 15))
         hf = _bp(ecg, fs, (40, min(fs / 2 - 1, 90)))
@@ -1010,6 +1041,11 @@ class ECGCinC2017Track(TrackAdapter):
                  #qrsstd,
                  qrsmed,
                  #lem_ziv,
+                 mean_dist,
+                 median_dist,
+                 sd_dist,
+                 #q25_dist,
+                 #q75_dist,
                  ]
         if include_xcorr_peak:
             feats.append(xcorr_peak_p25)

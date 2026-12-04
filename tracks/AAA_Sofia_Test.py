@@ -127,12 +127,21 @@ cfg = {
             "baseline":"wavelet",
             "broadband":"wavelet",
             "powerline":"notch",
-            "wavelet":"sym5",
-            "level":4, #capped at 5 - otherwise boundry effect
+            "wavelet":"db4",
+            "level":5, #capped at 5 - otherwise boundry effect
     
-            "select": "none",
-            "imbalance": "balanced",
-            "cv_max_splits": 5,
+            #"select": "none",
+            #"imbalance": "balanced",
+            #"cv_max_splits": 5,
+            "r_peak":"R2",
+            "select":"anova",
+            "select_k":11,
+            "imbalance":"balanced",
+            "cv_max_splits":5,
+            "classifier":"rf",
+            "n_estimators":200,
+            "min_samples_leaf":5,
+
         }
 
 
