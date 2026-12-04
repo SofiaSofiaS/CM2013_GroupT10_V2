@@ -445,14 +445,14 @@ def _try_new_rpeaks(ecg,fs):
 
 def _divisible_len(ecg,fs):
     # XXXXXXX THIS ONE WORKS PRETTY WELL !!!!!!!!!!!!!
-    divisions_nr = 5
+    divisions_nr = 6
     list_o_ecg = np.array_split(ecg,divisions_nr)
 
     IO_index = np.array([])
     for i in range(len(list_o_ecg)):
         # 
         #r_peaks_o = _try_new_rpeaks(list_o_ecg[i],fs)
-        r_peaks_o = _rpeaks_adaptive(list_o_ecg[i],fs)
+        r_peaks_o = _rpeaks_improved(list_o_ecg[i],fs)
 
         IO_segment = np.zeros(len(list_o_ecg[i]))
         for j in r_peaks_o:
@@ -993,7 +993,7 @@ class ECGCinC2017Track(TrackAdapter):
         elif rpeak_method in ("advanced", "R2"):
             pk = _rpeaks_improved(ecg, fs)
         else:
-            pk = _rpeaks(ecg, fs)
+            pk = _divisible_len(ecg, fs)
 
         rr = np.diff(pk) / fs
         qrs_morph = _qrs_morphology_correlations(ecg, pk, fs)

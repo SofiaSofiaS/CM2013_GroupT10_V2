@@ -133,7 +133,7 @@ cfg = {
             #"select": "none",
             #"imbalance": "balanced",
             #"cv_max_splits": 5,
-            "r_peak":"R2",
+            "r_peak":"R3",
             "select":"anova",
             "select_k":11,
             "imbalance":"balanced",
